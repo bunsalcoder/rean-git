@@ -374,6 +374,18 @@ test("home shows completed lab count from local progress", async ({ page }) => {
   await expect(complete).toContainText("1");
 });
 
+test("i18n tOr falls back when a key is missing", async ({ page }) => {
+  await page.goto("/");
+  const result = await page.evaluate(() => ({
+    missingT: window.ReanGitI18n.t("toast.missing.key"),
+    missingOr: window.ReanGitI18n.tOr("toast.missing.key", "Fallback"),
+    present: window.ReanGitI18n.tOr("ui.dismiss", "Fallback"),
+  }));
+  expect(result.missingT).toBe("toast.missing.key");
+  expect(result.missingOr).toBe("Fallback");
+  expect(result.present).toBe("Dismiss");
+});
+
 test("home nudges export after the first completed lab", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -387,6 +399,7 @@ test("home nudges export after the first completed lab", async ({ page }) => {
   const toast = page.locator("[data-progress-backup]");
   await expect(toast).toBeVisible();
   await expect(toast).toContainText(/Export|backup|device/i);
+  await expect(toast).not.toContainText(/home\.|ui\./);
   await expect(page.locator("[data-progress-backup-import]")).toBeVisible();
   await page.locator("[data-progress-backup-dismiss]").click();
   await expect(toast).toHaveCount(0);
