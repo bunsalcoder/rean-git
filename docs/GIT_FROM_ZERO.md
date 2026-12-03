@@ -368,8 +368,7 @@ Each letter is a commit. A branch is just a pointer with a name.
 
 ### Lab
 
-Practice isolation first: **[Lab 03 — Branching](../labs/03-branching/)**.  
-Then merge in the next chapter’s lab: **[Lab 04 — Branch & merge](../labs/04-branch-merge/)**.
+Practice isolation: **[Lab 03 — Branching](../labs/03-branching/)**.
 
 ---
 
@@ -641,8 +640,7 @@ git push                  # upload your commits
 
 ### Lab
 
-Practice the commands offline first: **[Lab 08 — Local remote](../labs/08-local-remote/)**.  
-Then practice a PR-style merge: **[Lab 09 — Remote & PR](../labs/09-remote-pr/)** (local bare remote works; GitHub is optional).
+Practice the commands offline: **[Lab 08 — Local remote](../labs/08-local-remote/)**.
 
 ---
 

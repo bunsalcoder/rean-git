@@ -511,6 +511,20 @@ test("how-to chapter includes working table of contents links", async ({ page })
   await expect(page.locator("[data-chapter-title]")).not.toHaveText(/Loading|How to use|របៀបប្រើ/i);
 });
 
+test("branching and remotes chapters keep the next lab for later", async ({ page }) => {
+  await page.goto("/learn.html?c=6");
+  await expect(page.locator("[data-chapter-body]")).toBeVisible();
+  await expect(page.locator('[data-chapter-body] a[href*="id=03-branching"]')).toBeVisible();
+  await expect(page.locator('[data-chapter-body] a[href*="id=04-branch-merge"]')).toHaveCount(0);
+  await expect(page.locator('[data-up-next] a[href*="id=03-branching"]')).toBeVisible();
+
+  await page.goto("/learn.html?c=11");
+  await expect(page.locator("[data-chapter-body]")).toBeVisible();
+  await expect(page.locator('[data-chapter-body] a[href*="id=08-local-remote"]')).toBeVisible();
+  await expect(page.locator('[data-chapter-body] a[href*="id=09-remote-pr"]')).toHaveCount(0);
+  await expect(page.locator('[data-up-next] a[href*="id=08-local-remote"]')).toBeVisible();
+});
+
 test("j moves to the next lab", async ({ page }) => {
   await page.goto("/lab.html?id=01-first-repo");
   await expect(page.locator("[data-lab-body]")).toBeVisible();

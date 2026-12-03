@@ -368,8 +368,7 @@ feat/contact-page:           D---E
 
 ### លំហាត់
 
-អនុវត្តភាពដាច់ដោយឡែកជាមុន៖ **[លំហាត់ 03 — ការបង្កើត branch](./lab.html?id=03-branching)**។  
-បន្ទាប់មក merge ក្នុងលំហាត់ជំពូកបន្ទាប់៖ **[លំហាត់ 04 — Branch និង merge](./lab.html?id=04-branch-merge)**។
+អនុវត្តភាពដាច់ដោយឡែក៖ **[លំហាត់ 03 — ការបង្កើត branch](./lab.html?id=03-branching)**។
 
 ---
 
@@ -641,8 +640,7 @@ git push                  # upload your commits
 
 ### លំហាត់
 
-អនុវត្តពាក្យបញ្ជាដោយគ្មាន GitHub ជាមុន៖ **[លំហាត់ 08 — Remote ក្នុងស្រុក](./lab.html?id=08-local-remote)**។  
-បន្ទាប់មកអនុវត្តការបញ្ចូលបែប PR: **[លំហាត់ 09 — Remote និង PR](./lab.html?id=09-remote-pr)** (bare remote ក្នុងស្រុកដំណើរការ; GitHub ស្រេចចិត្ត)។
+អនុវត្តពាក្យបញ្ជាដោយគ្មាន GitHub៖ **[លំហាត់ 08 — Remote ក្នុងស្រុក](./lab.html?id=08-local-remote)**។
 
 ---
 
