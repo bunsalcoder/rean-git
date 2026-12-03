@@ -48,12 +48,19 @@ test("lab progress uses the folder number", async ({ page }) => {
   await page.goto("/lab.html?id=06-rebase");
   await expect(page.locator("[data-lab-title]")).toContainText("Rebase");
   await expect(page.locator("[data-progress]")).toHaveText("06 · Intermediate");
+  await expect(page.locator('[data-lab-nav] a[data-lab-id="06-rebase"] .side-num')).toHaveText("06");
+  await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
+  const order = await page.locator("[data-lab-nav] a").evaluateAll((nodes) =>
+    nodes.map((node) => node.dataset.labId).filter((id) => id === "07-undo" || id === "06-rebase")
+  );
+  expect(order).toEqual(["07-undo", "06-rebase"]);
 
   await page.goto("/lab.html?id=07-undo");
   await expect(page.locator("[data-progress]")).toHaveText("07 · Beginner");
   await page.getByRole("button", { name: "ខ្មែរ" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
   await expect(page.locator("[data-progress]")).toHaveText("07 · ដំបូង");
+  await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
   await page.goto("/");
   await expect(page.locator("[data-home-lab-progress]")).toHaveText(
     "លំហាត់ 06 — Rebase (ប្រើដោយប្រុងប្រយ័ត្ន)"
