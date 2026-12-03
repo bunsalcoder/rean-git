@@ -108,21 +108,26 @@
     function collectItems() {
       const i18n = window.ReanGitI18n;
       const dict = i18n?.getDict?.() || {};
-      const chapters = Object.entries(dict.chapters || {}).map(([id, title]) => ({
-        href: `./learn.html?c=${encodeURIComponent(id)}`,
-        title: String(title),
-        haystack: `${title} ${chapterBodies.get(id) || ""}`.toLowerCase(),
-        kind: i18n?.t?.("learn.chapters") || "Chapters",
-      }));
+      const chapters = Object.entries(dict.chapters || {}).map(([id, title]) => {
+        const name = String(title);
+        const displayTitle = window.ReanGitUtil?.chapterDisplayTitle?.(id, name) || name;
+        return {
+          href: `./learn.html?c=${encodeURIComponent(id)}`,
+          title: displayTitle,
+          haystack: `${displayTitle} ${name} ${id} ${chapterBodies.get(id) || ""}`.toLowerCase(),
+          kind: i18n?.t?.("learn.chapters") || "Chapters",
+        };
+      });
       const labs = (window.ReanGitCatalog?.getLabs?.() || []).map((lab) => {
         const title = i18n?.t?.(`labs.${lab.id}.title`) || lab.id;
+        const displayTitle = window.ReanGitUtil?.labDisplayTitle?.(lab.id, title) || title;
         const teaser = i18n?.t?.(`labs.${lab.id}.teaser`) || "";
         const summary = i18n?.t?.(`labs.${lab.id}.summary`) || "";
         const body = labBodies.get(lab.id) || "";
         return {
           href: `./lab.html?id=${encodeURIComponent(lab.id)}`,
-          title: String(title),
-          haystack: `${title} ${teaser} ${summary} ${lab.id} ${body}`.toLowerCase(),
+          title: String(displayTitle),
+          haystack: `${displayTitle} ${title} ${teaser} ${summary} ${lab.id} ${body}`.toLowerCase(),
           kind: i18n?.t?.("lab.labs") || "Labs",
         };
       });

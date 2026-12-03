@@ -163,6 +163,11 @@ describe("handbook chapter numbers", () => {
     assert.equal(util.labFolderNum("06-rebase"), "06");
     assert.equal(util.labFolderNum("00-install-config"), "00");
     assert.equal(util.labFolderNum("how-to-use"), "");
+    assert.equal(util.labDisplayTitle("06-rebase", "Rebase"), "06 Rebase");
+    assert.equal(util.labDisplayTitle("how-to-use", "Intro"), "Intro");
+    assert.equal(util.chapterDisplayTitle("10", "Rebase (carefully)"), "10 Rebase (carefully)");
+    assert.equal(util.chapterDisplayTitle("1", "What problem does Git solve?"), "01 What problem does Git solve?");
+    assert.equal(util.chapterDisplayTitle("how-to-use", "How to use this guide"), "How to use this guide");
   });
 });
 
