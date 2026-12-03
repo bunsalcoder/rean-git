@@ -792,7 +792,9 @@ function labNavItem(lab) {
   const doneBadge = done
     ? `<span class="side-done">${escapeHtml(t("ui.done"))}</span>`
     : "";
-  return `<li${done ? ' class="is-complete"' : ""}><a href="${labHref(lab.id)}" data-lab-id="${lab.id}"${done ? ' class="is-complete"' : ""}>${doneBadge}${escapeHtml(lab.title)}<br><span class="side-level">${escapeHtml(lab.level)}</span></a></li>`;
+  const n = window.ReanGitUtil?.labFolderNum?.(lab.id) || "";
+  const num = n ? `<small class="side-num">${escapeHtml(n)}</small>` : "";
+  return `<li${done ? ' class="is-complete"' : ""}><a href="${labHref(lab.id)}" data-lab-id="${lab.id}"${done ? ' class="is-complete"' : ""}>${doneBadge}${num}${escapeHtml(lab.title)}<br><span class="side-level">${escapeHtml(lab.level)}</span></a></li>`;
 }
 
 function paintNavDone(link, done) {
