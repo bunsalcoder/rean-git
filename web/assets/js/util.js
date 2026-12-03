@@ -318,6 +318,21 @@
     return match ? match[1] : "";
   }
 
+  function withLeadingNum(num, title) {
+    const name = String(title || "").trim();
+    if (!num) return name;
+    return name ? `${num} ${name}` : num;
+  }
+
+  function labDisplayTitle(id, title) {
+    return withLeadingNum(labFolderNum(id), title);
+  }
+
+  function chapterDisplayTitle(id, title) {
+    const num = handbookChapterNum(id);
+    return withLeadingNum(num ? num.padStart(2, "0") : "", title);
+  }
+
   /** Map GitHub-style handbook heading anchors to the Learn reader. */
   function rewriteChapterAnchors(markdown) {
     return String(markdown || "").replace(
@@ -444,6 +459,8 @@
     parseGuideChapters,
     handbookChapterNum,
     labFolderNum,
+    labDisplayTitle,
+    chapterDisplayTitle,
     rewriteChapterAnchors,
     resolveRouteOrResume,
     progressBackupNudgeState,

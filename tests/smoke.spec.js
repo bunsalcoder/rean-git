@@ -109,9 +109,9 @@ test("global search finds chapters and labs", async ({ page }) => {
   await expect(input).toBeVisible();
   await input.fill("rebase");
   const results = page.locator("[data-search-results] a");
-  await expect(results.first()).toBeVisible();
-  const titles = await results.allTextContents();
-  expect(titles.some((text) => /rebase/i.test(text))).toBeTruthy();
+  await expect(results.filter({ hasText: "10 Rebase (carefully)" }).first()).toBeVisible();
+  await input.fill("replay commits");
+  await expect(results.filter({ hasText: "06 Rebase" }).first()).toBeVisible();
   await expect(page.locator("[data-search-status]")).toBeVisible();
   await expect(page.locator("[data-search-status]")).toContainText(/\d+\s+results?/i);
 });
