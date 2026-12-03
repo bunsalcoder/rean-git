@@ -34,17 +34,22 @@
     return () => document.removeEventListener("keydown", onKey);
   }
 
+  // t() returns the key when locales are not ready; tOr keeps the English fallback.
+  function toastLabel(key, fallback) {
+    return window.ReanGitI18n?.tOr?.(key, fallback) ?? fallback;
+  }
+
   function showUpdateToast(onRefresh) {
     if (document.querySelector("[data-sw-update]")) return;
     const toast = document.createElement("div");
     toast.className = "sw-update";
     toast.setAttribute("data-sw-update", "");
     toast.setAttribute("role", "status");
-    const i18n = window.ReanGitI18n;
+    const escape = window.ReanGitUtil.escapeHtml;
     toast.innerHTML = `
-      <p>${window.ReanGitUtil.escapeHtml(i18n?.t?.("home.updateAvailable") || "A newer version of rean-git is ready.")}</p>
-      <button type="button" class="btn btn-primary" data-sw-refresh>${window.ReanGitUtil.escapeHtml(i18n?.t?.("home.refresh") || "Refresh")}</button>
-      <button type="button" class="btn btn-ghost" data-sw-dismiss>${window.ReanGitUtil.escapeHtml(i18n?.t?.("ui.dismiss") || "Dismiss")}</button>
+      <p>${escape(toastLabel("home.updateAvailable", "A newer version of rean-git is ready."))}</p>
+      <button type="button" class="btn btn-primary" data-sw-refresh>${escape(toastLabel("home.refresh", "Refresh"))}</button>
+      <button type="button" class="btn btn-ghost" data-sw-dismiss>${escape(toastLabel("ui.dismiss", "Dismiss"))}</button>
     `;
     document.body.appendChild(toast);
     const unbind = wireToastDismiss(toast);
@@ -67,20 +72,21 @@
     toast.className = "sw-update";
     toast.setAttribute("data-progress-backup", "");
     toast.setAttribute("role", "status");
-    const i18n = window.ReanGitI18n;
     toast.innerHTML = `
       <p>${util.escapeHtml(
-        i18n?.t?.("home.backupNudge") ||
+        toastLabel(
+          "home.backupNudge",
           "Progress stays on this device. Export a backup so you do not lose it."
+        )
       )}</p>
       <button type="button" class="btn btn-primary" data-progress-backup-export>${util.escapeHtml(
-        i18n?.t?.("home.backupExport") || "Export backup"
+        toastLabel("home.backupExport", "Export backup")
       )}</button>
       <button type="button" class="btn btn-ghost" data-progress-backup-import>${util.escapeHtml(
-        i18n?.t?.("home.backupImport") || "Import backup"
+        toastLabel("home.backupImport", "Import backup")
       )}</button>
       <button type="button" class="btn btn-ghost" data-progress-backup-dismiss>${util.escapeHtml(
-        i18n?.t?.("home.backupDismiss") || "Not now"
+        toastLabel("home.backupDismiss", "Not now")
       )}</button>
     `;
     document.body.appendChild(toast);
@@ -100,14 +106,15 @@
         const file = input.files && input.files[0];
         input.remove();
         if (!file) return;
-        const message =
-          i18n?.t?.("home.importConfirm") ||
-          "Replace progress on this device with the imported file?";
+        const message = toastLabel(
+          "home.importConfirm",
+          "Replace progress on this device with the imported file?"
+        );
         const confirmed = window.ReanGitA11y?.confirmAction
           ? await window.ReanGitA11y.confirmAction({
               message,
-              confirmLabel: i18n?.t?.("ui.confirm") || "Confirm",
-              cancelLabel: i18n?.t?.("ui.cancel") || "Cancel",
+              confirmLabel: toastLabel("ui.confirm", "Confirm"),
+              cancelLabel: toastLabel("ui.cancel", "Cancel"),
             })
           : window.confirm(message);
         if (!confirmed) return;
@@ -121,11 +128,11 @@
         } catch {
           if (window.ReanGitA11y?.alertAction) {
             await window.ReanGitA11y.alertAction({
-              message: i18n?.t?.("home.importFailed") || "Could not import that progress file.",
-              okLabel: i18n?.t?.("ui.ok") || "OK",
+              message: toastLabel("home.importFailed", "Could not import that progress file."),
+              okLabel: toastLabel("ui.ok", "OK"),
             });
           } else {
-            window.alert(i18n?.t?.("home.importFailed") || "Could not import that progress file.");
+            window.alert(toastLabel("home.importFailed", "Could not import that progress file."));
           }
         }
       });
@@ -162,9 +169,8 @@
   }
 
   function connectivityBannerMessage() {
-    const i18n = window.ReanGitI18n;
-    return (
-      i18n?.t?.("home.offlineBanner") ||
+    return toastLabel(
+      "home.offlineBanner",
       "You’re offline. Cached chapters and labs still work; new pages may not load."
     );
   }
@@ -210,13 +216,16 @@
     toast.className = "sw-update sw-update-soft";
     toast.setAttribute("data-offline-ready", "");
     toast.setAttribute("role", "status");
-    const i18n = window.ReanGitI18n;
+    const escape = window.ReanGitUtil.escapeHtml;
     toast.innerHTML = `
-      <p>${window.ReanGitUtil.escapeHtml(
-        i18n?.t?.("home.offlineReady") || "Ready offline — chapters and labs will work without a network."
+      <p>${escape(
+        toastLabel(
+          "home.offlineReady",
+          "Ready offline — chapters and labs will work without a network."
+        )
       )}</p>
-      <button type="button" class="btn btn-ghost" data-offline-dismiss>${window.ReanGitUtil.escapeHtml(
-        i18n?.t?.("ui.dismiss") || "Dismiss"
+      <button type="button" class="btn btn-ghost" data-offline-dismiss>${escape(
+        toastLabel("ui.dismiss", "Dismiss")
       )}</button>
     `;
     document.body.appendChild(toast);
@@ -238,11 +247,14 @@
     const src = new URL("./sw.js", location.href);
     const scope = new URL("./", location.href).pathname;
     navigator.serviceWorker.register(src, { scope }).then((reg) => {
+      const whenI18nReady = () => Promise.resolve(window.ReanGitI18n?.ready).catch(() => {});
       const promptIfWaiting = (worker) => {
         if (!worker || !navigator.serviceWorker.controller) return;
-        showUpdateToast(() => {
-          worker.postMessage?.({ type: "skipWaiting" });
-          location.reload();
+        whenI18nReady().then(() => {
+          showUpdateToast(() => {
+            worker.postMessage?.({ type: "skipWaiting" });
+            location.reload();
+          });
         });
       };
       if (reg.waiting) promptIfWaiting(reg.waiting);
@@ -253,9 +265,10 @@
           if (worker.state === "installed") promptIfWaiting(worker);
         });
       });
-      window.ReanGitI18n?.ready?.then((locale) => tellServiceWorkerLocale(locale));
+      whenI18nReady().then((locale) => tellServiceWorkerLocale(locale));
       navigator.serviceWorker.ready.then(() => {
-        if (navigator.serviceWorker.controller) showOfflineReadyCue();
+        if (!navigator.serviceWorker.controller) return;
+        whenI18nReady().then(() => showOfflineReadyCue());
       });
     }).catch(() => {});
   }
@@ -302,14 +315,13 @@
   }
 
   function themeToggleLabel(pref = themePreference()) {
-    const i18n = window.ReanGitI18n;
     if (pref === "system") {
-      return i18n?.t?.("nav.themeToLight") || "Switch to light mode";
+      return toastLabel("nav.themeToLight", "Switch to light mode");
     }
     if (pref === "dark") {
-      return i18n?.t?.("nav.themeUseSystem") || "Use system theme";
+      return toastLabel("nav.themeUseSystem", "Use system theme");
     }
-    return i18n?.t?.("nav.themeToDark") || "Switch to dark mode";
+    return toastLabel("nav.themeToDark", "Switch to dark mode");
   }
 
   function paintTheme(theme, pref = themePreference()) {
@@ -618,9 +630,10 @@
 
 
   const scheduleProgressBackupPrompt = () => {
-    Promise.resolve(window.ReanGitCatalog?.ready)
-      .catch(() => {})
-      .then(() => maybePromptProgressBackup());
+    Promise.all([
+      Promise.resolve(window.ReanGitCatalog?.ready).catch(() => {}),
+      Promise.resolve(window.ReanGitI18n?.ready).catch(() => {}),
+    ]).then(() => maybePromptProgressBackup());
   };
   scheduleProgressBackupPrompt();
   window.addEventListener("rean-git:lab-progress", scheduleProgressBackupPrompt);
