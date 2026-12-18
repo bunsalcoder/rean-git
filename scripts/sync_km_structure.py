@@ -13,7 +13,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_site_quality import CONTENT, parse_curriculum, parse_guide_chapter_ids  # noqa: E402
 from lib_km_content import (  # noqa: E402
     chapter_heading,
-    is_scaffolded,
     load_json,
     refresh_lab_headings,
     scaffold_chapter_stub,
