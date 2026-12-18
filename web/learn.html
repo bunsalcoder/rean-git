@@ -73,8 +73,14 @@
         var pref = null;
         var l = null;
         try {
+          var qLang = new URLSearchParams(location.search).get("lang");
+          if (qLang === "km" || qLang === "en") l = qLang;
+        } catch (e) {
+          /* ignore */
+        }
+        try {
           pref = localStorage.getItem("rean-git-theme");
-          l = localStorage.getItem("rean-git-lang");
+          if (!l) l = localStorage.getItem("rean-git-lang");
         } catch (e) {
           /* private mode / blocked storage */
         }
