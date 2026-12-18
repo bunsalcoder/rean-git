@@ -44,12 +44,20 @@ def lab_display_number(lab_id: str) -> str:
 
 
 def structure_fingerprint(text: str) -> tuple[int, int, int]:
-    fences = len(CODE_FENCE_RE.findall(text))
-    return (
-        len(H2_RE.findall(text)),
-        len(H3_RE.findall(text)),
-        fences // 2 if fences else 0,
-    )
+    h2 = 0
+    h3 = 0
+    fences = 0
+    for line, in_fence in iter_markdown_lines(text):
+        if line.startswith("```"):
+            fences += 1
+            continue
+        if in_fence:
+            continue
+        if line.startswith("## "):
+            h2 += 1
+        elif line.startswith("### "):
+            h3 += 1
+    return (h2, h3, fences // 2 if fences else 0)
 
 
 def prose_fingerprint(text: str) -> str:
@@ -139,14 +147,13 @@ def scaffold_banner(lab_id: str) -> str:
 
 def scaffold_lab_from_en(en_text: str, lab_id: str, title_km: str) -> str:
     number = lab_display_number(lab_id)
-    lines = en_text.splitlines()
     out: list[str] = [scaffold_banner(lab_id).rstrip()]
 
-    for index, line in enumerate(lines):
-        if index == 0 and line.startswith("# Lab "):
+    for index, (line, in_fence) in enumerate(iter_markdown_lines(en_text)):
+        if not in_fence and index == 0 and line.startswith("# Lab "):
             out.append(f"# លំហាត់ {number} — {title_km}")
             continue
-        if line.startswith("## "):
+        if not in_fence and line.startswith("## "):
             out.append(translate_lab_h2(line))
             continue
         out.append(line)

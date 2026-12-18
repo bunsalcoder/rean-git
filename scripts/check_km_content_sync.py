@@ -112,6 +112,9 @@ def check_km_sync(chapters: list[str], labs: list[str]) -> int:
                 f"km/guide.md still has English ### headings: {preview}{more}"
             )
 
+        if is_scaffolded(km_guide_text):
+            msgs.append("km/guide.md still contains untranslated chapter scaffolds")
+
     for lab_id in labs:
         en_lab = CONTENT / "en" / "labs" / f"{lab_id}.md"
         km_lab = CONTENT / "km" / "labs" / f"{lab_id}.md"
