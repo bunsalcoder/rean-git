@@ -252,8 +252,15 @@
         if (!worker || !navigator.serviceWorker.controller) return;
         whenI18nReady().then(() => {
           showUpdateToast(() => {
+            let reloaded = false;
+            const reload = () => {
+              if (reloaded) return;
+              reloaded = true;
+              location.reload();
+            };
+            navigator.serviceWorker.addEventListener("controllerchange", reload, { once: true });
             worker.postMessage?.({ type: "skipWaiting" });
-            location.reload();
+            window.setTimeout(reload, 1200);
           });
         });
       };
@@ -746,19 +753,23 @@
   }
 
   async function prefetchPage(href) {
-    if (pageCache.has(href)) return pageCache.get(href);
+    const key = pageKey(href);
+    if (pageCache.has(key)) return pageCache.get(key);
 
-    const pending = fetch(href, { credentials: "same-origin" })
+    const shellUrl = new URL(href, location.href);
+    shellUrl.search = "";
+    shellUrl.hash = "";
+    const pending = fetch(shellUrl.href, { credentials: "same-origin" })
       .then(async (response) => {
-        if (!response.ok) throw new Error(`Could not load ${href}`);
+        if (!response.ok) throw new Error(`Could not load ${shellUrl.href}`);
         return response.text();
       })
       .catch((error) => {
-        pageCache.delete(href);
+        pageCache.delete(key);
         throw error;
       });
 
-    pageCache.set(href, pending);
+    pageCache.set(key, pending);
     return pending;
   }
 

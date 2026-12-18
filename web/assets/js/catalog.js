@@ -93,7 +93,7 @@
             <h3 class="lab-title" data-i18n="labs.${id}.title"></h3>
             <p class="lab-desc" data-i18n="labs.${id}.teaser"></p>
             <span class="lab-level" data-i18n="levels.${escapeHtml(lab.level)}"></span>
-            <span class="lab-time">${escapeHtml(
+            <span class="lab-time" data-lab-minutes="${minutes}">${escapeHtml(
               window.ReanGitI18n?.t?.("lab.estimatedTime", { minutes: String(minutes) }) ||
                 `~${minutes} min`
             )}</span>
@@ -135,7 +135,7 @@
             <h3 data-i18n="labs.${id}.title"></h3>
             <p data-i18n="labs.${id}.summary"></p>
             <span class="lab-level" data-i18n="levels.${escapeHtml(lab.level)}"></span>
-            <span class="lab-time">${escapeHtml(
+            <span class="lab-time" data-lab-minutes="${minutes}">${escapeHtml(
               window.ReanGitI18n?.t?.("lab.estimatedTime", { minutes: String(minutes) }) ||
                 `~${minutes} min`
             )}</span>
@@ -316,8 +316,18 @@
     mountLists();
   });
 
+  function paintLabTimes() {
+    const i18n = window.ReanGitI18n;
+    document.querySelectorAll(".lab-time[data-lab-minutes]").forEach((el) => {
+      const minutes = el.getAttribute("data-lab-minutes");
+      if (!minutes) return;
+      el.textContent = i18n?.t?.("lab.estimatedTime", { minutes }) || `~${minutes} min`;
+    });
+  }
+
   window.ReanGitI18n?.onChange?.(() => {
     paintCountTitle();
     paintFilterSummary();
+    paintLabTimes();
   });
 })();

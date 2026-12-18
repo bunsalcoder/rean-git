@@ -1,4 +1,4 @@
-const CACHE = "rean-git-2aedb9cd2d86";
+const CACHE = "rean-git-71673b6d73b3";
 
 const PRECACHE = [
   "./",
@@ -148,28 +148,45 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const fresh = await fetch(request);
-    if (fresh.ok) cache.put(request, fresh.clone());
+    if (fresh.ok) {
+      const cacheKey = new URL(request.url);
+      cacheKey.search = "";
+      cache.put(cacheKey.href, fresh.clone()).catch(() => {});
+    }
     return fresh;
   } catch {
-    const cached = await cache.match(request);
+    const cached =
+      (await cache.match(request)) ||
+      (await cache.match(request, { ignoreSearch: true }));
     if (cached) return cached;
     if (request.mode === "navigate") {
       return (await cache.match("./404.html")) || cache.match("./index.html");
     }
-    throw new Error(`offline: ${request.url}`);
+    return new Response("Offline", { status: 503, statusText: "Service Unavailable" });
   }
 }
 
-async function staleWhileRevalidate(request) {
+async function staleWhileRevalidate(event, request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request);
   const fetching = fetch(request)
     .then((fresh) => {
-      if (fresh.ok) cache.put(request, fresh.clone());
+      if (fresh.ok) {
+        return cache
+          .put(request, fresh.clone())
+          .catch(() => {})
+          .then(() => fresh);
+      }
       return fresh;
     })
-    .catch(() => cached);
-  return cached || fetching;
+    .catch(() => null);
+  if (cached) {
+    event.waitUntil(fetching);
+    return cached;
+  }
+  const fresh = await fetching;
+  if (fresh) return fresh;
+  return new Response("Offline", { status: 503, statusText: "Service Unavailable" });
 }
 
 self.addEventListener("fetch", (event) => {
@@ -184,5 +201,5 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".html") ||
     url.pathname.endsWith("/");
 
-  event.respondWith(isPage ? networkFirst(request) : staleWhileRevalidate(request));
+  event.respondWith(isPage ? networkFirst(request) : staleWhileRevalidate(event, request));
 });

@@ -70,7 +70,14 @@
     />
     <script>
       (function () {
-        var pref = localStorage.getItem("rean-git-theme");
+        var pref = null;
+        var l = null;
+        try {
+          pref = localStorage.getItem("rean-git-theme");
+          l = localStorage.getItem("rean-git-lang");
+        } catch (e) {
+          /* private mode / blocked storage */
+        }
         if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "system";
         document.documentElement.setAttribute("data-theme-pref", pref);
         var t =
@@ -82,7 +89,6 @@
         document.documentElement.setAttribute("data-theme", t);
         var themeMeta = document.querySelector('meta[name="theme-color"]');
         if (themeMeta) themeMeta.setAttribute("content", t === "dark" ? "#2f3644" : "#f3f5f7");
-        var l = localStorage.getItem("rean-git-lang");
         if (l === "km" || l === "en") {
           document.documentElement.setAttribute("lang", l);
           document.documentElement.setAttribute("data-lang", l);

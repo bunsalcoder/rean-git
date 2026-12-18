@@ -331,11 +331,19 @@ describe("loadLocalizedMarkdown", () => {
     assert.equal(util.peekLocalizedMarkdown("labs/01-first-repo.md"), "en body");
   });
 
-  it("returns empty string when optional and nothing loads", async () => {
+  it("returns empty string without poisoning the cache when optional fetch fails", async () => {
+    let online = false;
     ({ util } = loadUtil({
-      fetch: async () => ({ ok: false, async text() { return ""; } }),
+      fetch: async () => {
+        if (!online) return { ok: false, async text() { return ""; } };
+        return { ok: true, async text() { return "# Recovered\n"; } };
+      },
     }));
     assert.equal(await util.loadLocalizedMarkdown("missing.md", { optional: true }), "");
-    assert.equal(util.peekLocalizedMarkdown("missing.md"), "");
+    assert.equal(util.peekLocalizedMarkdown("missing.md"), null);
+
+    online = true;
+    assert.equal(await util.loadLocalizedMarkdown("missing.md", { optional: true }), "# Recovered\n");
+    assert.equal(util.peekLocalizedMarkdown("missing.md"), "# Recovered\n");
   });
 });
