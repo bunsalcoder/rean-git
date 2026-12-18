@@ -111,10 +111,16 @@
       const chapters = Object.entries(dict.chapters || {}).map(([id, title]) => {
         const name = String(title);
         const displayTitle = window.ReanGitUtil?.chapterDisplayTitle?.(id, name) || name;
+        const titleLower = `${displayTitle} ${name}`.toLowerCase();
+        const metaLower = String(id).toLowerCase();
+        const bodyLower = String(chapterBodies.get(id) || "").toLowerCase();
         return {
           href: `./learn.html?c=${encodeURIComponent(id)}`,
           title: displayTitle,
-          haystack: `${displayTitle} ${name} ${id} ${chapterBodies.get(id) || ""}`.toLowerCase(),
+          titleLower,
+          metaLower,
+          bodyLower,
+          haystack: `${titleLower} ${metaLower} ${bodyLower}`,
           kind: i18n?.t?.("learn.chapters") || "Chapters",
         };
       });
@@ -123,15 +129,47 @@
         const displayTitle = window.ReanGitUtil?.labDisplayTitle?.(lab.id, title) || title;
         const teaser = i18n?.t?.(`labs.${lab.id}.teaser`) || "";
         const summary = i18n?.t?.(`labs.${lab.id}.summary`) || "";
-        const body = labBodies.get(lab.id) || "";
+        const titleLower = `${displayTitle} ${title}`.toLowerCase();
+        const metaLower = `${teaser} ${summary} ${lab.id}`.toLowerCase();
+        const bodyLower = String(labBodies.get(lab.id) || "").toLowerCase();
         return {
           href: `./lab.html?id=${encodeURIComponent(lab.id)}`,
           title: String(displayTitle),
-          haystack: `${displayTitle} ${title} ${teaser} ${summary} ${lab.id} ${body}`.toLowerCase(),
+          titleLower,
+          metaLower,
+          bodyLower,
+          haystack: `${titleLower} ${metaLower} ${bodyLower}`,
           kind: i18n?.t?.("lab.labs") || "Labs",
         };
       });
       return [...chapters, ...labs];
+    }
+
+    function scoreItem(item, needle, tokens) {
+      if (!needle) return 0;
+      for (const token of tokens) {
+        if (!item.haystack.includes(token)) return -1;
+      }
+      let score = 0;
+      if (item.titleLower.trim() === needle || item.metaLower.trim() === needle) score += 100;
+      if (item.titleLower.startsWith(needle)) score += 60;
+      if (item.titleLower.includes(needle)) score += 45;
+      if (item.metaLower.includes(needle)) score += 20;
+      if (item.bodyLower.includes(needle)) score += 10;
+
+      let titleTokenHits = 0;
+      for (const token of tokens) {
+        if (item.titleLower.includes(token)) {
+          score += 15;
+          titleTokenHits += 1;
+        } else if (item.metaLower.includes(token)) {
+          score += 8;
+        } else if (item.bodyLower.includes(token)) {
+          score += 2;
+        }
+      }
+      if (tokens.length > 1 && titleTokenHits === tokens.length) score += 35;
+      return score;
     }
 
     function resultLinks() {
@@ -180,7 +218,15 @@
     function render(query = input.value) {
       latestQuery = query;
       const needle = query.trim().toLowerCase();
-      const matches = collectItems().filter((item) => !needle || item.haystack.includes(needle));
+      const tokens = needle ? needle.split(/\s+/).filter(Boolean) : [];
+      const items = collectItems();
+      const matches = !needle
+        ? items
+        : items
+            .map((item, order) => ({ item, order, score: scoreItem(item, needle, tokens) }))
+            .filter((entry) => entry.score >= 0)
+            .sort((a, b) => b.score - a.score || a.order - b.order)
+            .map((entry) => entry.item);
       const limited = matches.slice(0, 12);
       list.innerHTML = limited
         .map(

@@ -17,7 +17,7 @@
     }
   },
   "postCreateCommand": "git config --global init.defaultBranch main && git config --global pull.rebase false && git lfs install && npm ci",
-  "postStartCommand": "npm run dev",
+  "postStartCommand": "pgrep -f 'http.server 4173' >/dev/null || nohup python3 -m http.server 4173 --directory web >/tmp/rean-git-web.log 2>&1 &",
   "customizations": {
     "vscode": {
       "settings": {

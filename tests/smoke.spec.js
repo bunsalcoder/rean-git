@@ -943,3 +943,62 @@ test("changing chapter focuses main content and announces", async ({ page }) => 
   await expect(page.locator("#main-content")).toBeFocused();
   await expect(page.locator("[data-live-region]")).toContainText(/Chapter|ជំពូក/i);
 });
+
+test("search ranks title hits first and supports multi-word queries", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-search-toggle]").click();
+  const input = page.locator("[data-search-input]");
+  await expect(input).toBeVisible();
+
+  await input.fill("merge");
+  const firstResult = page.locator("[data-search-results] [role='option']").first();
+  await expect(firstResult).toContainText(/merge/i);
+
+  await input.fill("undo commit");
+  const results = page.locator("[data-search-results] [role='option']");
+  await expect(results.filter({ hasText: /undo/i }).first()).toBeVisible({ timeout: 10000 });
+});
+
+test("lab estimated time badges update when switching language", async ({ page }) => {
+  await page.goto("/labs.html");
+  const badge = page.locator("[data-lab-grid] a .lab-time").first();
+  await expect(badge).toContainText(/min/i);
+
+  await page.getByRole("button", { name: "ខ្មែរ" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  await expect(badge).toContainText(/នាទី/);
+});
+
+test("service worker serves parameterized chapter and lab pages offline", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    if (reg.active && !navigator.serviceWorker.controller) {
+      await new Promise((resolve) => {
+        navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+      });
+    }
+  });
+  // Reload once so the page is controlled by the active service worker.
+  await page.reload();
+  await expect
+    .poll(async () => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
+    .toBe(true);
+
+  await context.setOffline(true);
+  try {
+    await page.goto("/lab.html?id=05-conflict");
+    await expect(page.locator("[data-lab-title]")).toContainText(/conflict/i);
+    await expect(page.locator("[data-lab-body]")).toBeVisible();
+
+    await page.goto("/learn.html?c=10");
+    await expect(page.locator("[data-chapter-title]")).toContainText(/rebase/i);
+    await expect(page.locator("[data-chapter-body]")).toBeVisible();
+  } finally {
+    await context.setOffline(false);
+  }
+});

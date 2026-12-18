@@ -77,3 +77,40 @@ test("mobile nav open has no serious a11y violations", async ({ page }) => {
     .analyze();
   expect(results.violations, `mobile nav\n${formatViolations(results.violations)}`).toEqual([]);
 });
+
+test.describe("dark mode", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("rean-git-theme", "dark");
+    });
+  });
+
+  test("home page in dark mode has no serious a11y violations", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".headline")).toBeVisible();
+    await expectNoA11yViolations(page, "home (dark)");
+  });
+
+  test("learn page in dark mode has no serious a11y violations", async ({ page }) => {
+    await page.goto("/learn.html?c=1");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-chapter-body]")).toBeVisible();
+    await expect(page.locator("[data-chapter-title]")).not.toHaveText(/Loading/i);
+    await expectNoA11yViolations(page, "learn (dark)");
+  });
+
+  test("labs page in dark mode has no serious a11y violations", async ({ page }) => {
+    await page.goto("/labs.html");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-lab-grid] a").first()).toBeVisible();
+    await expectNoA11yViolations(page, "labs (dark)");
+  });
+
+  test("lab page in dark mode has no serious a11y violations", async ({ page }) => {
+    await page.goto("/lab.html?id=01-first-repo");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("[data-lab-body]")).toBeVisible();
+    await expectNoA11yViolations(page, "lab (dark)");
+  });
+});

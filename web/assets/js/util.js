@@ -421,7 +421,6 @@
         }
       }
       if (optional) {
-        markdownCache.set(key, "");
         return "";
       }
       throw lastError || new Error(`Could not load ${relativePath}`);
