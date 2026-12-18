@@ -1118,7 +1118,10 @@ async function initLearnPage(signal, { animate = true } = {}) {
 
     const setActiveNav = (id) => {
       navEl.querySelectorAll("a[data-chapter-id]").forEach((a) => {
-        a.classList.toggle("is-active", Boolean(id) && a.dataset.chapterId === id);
+        const active = Boolean(id) && a.dataset.chapterId === id;
+        a.classList.toggle("is-active", active);
+        if (active) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
       });
     };
 
@@ -1412,7 +1415,10 @@ async function initLabPage(signal, { animate = true } = {}) {
 
   const setActiveNav = (id) => {
     navEl.querySelectorAll("a[data-lab-id]").forEach((a) => {
-      a.classList.toggle("is-active", Boolean(id) && a.dataset.labId === id);
+      const active = Boolean(id) && a.dataset.labId === id;
+      a.classList.toggle("is-active", active);
+      if (active) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
     });
   };
 

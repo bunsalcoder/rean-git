@@ -376,11 +376,14 @@ test("home shows completed lab count from local progress", async ({ page }) => {
 
 test("i18n tOr falls back when a key is missing", async ({ page }) => {
   await page.goto("/");
-  const result = await page.evaluate(() => ({
-    missingT: window.ReanGitI18n.t("toast.missing.key"),
-    missingOr: window.ReanGitI18n.tOr("toast.missing.key", "Fallback"),
-    present: window.ReanGitI18n.tOr("ui.dismiss", "Fallback"),
-  }));
+  const result = await page.evaluate(async () => {
+    await window.ReanGitI18n.ready;
+    return {
+      missingT: window.ReanGitI18n.t("toast.missing.key"),
+      missingOr: window.ReanGitI18n.tOr("toast.missing.key", "Fallback"),
+      present: window.ReanGitI18n.tOr("ui.dismiss", "Fallback"),
+    };
+  });
   expect(result.missingT).toBe("toast.missing.key");
   expect(result.missingOr).toBe("Fallback");
   expect(result.present).toBe("Dismiss");
@@ -1036,4 +1039,43 @@ test("browser forward in learn does not auto-complete chapters", async ({ page }
     window.ReanGitUtil.isChapterComplete("1")
   );
   expect(completed).toBe(false);
+});
+
+test("active chapter and lab sidebar links set aria-current=page", async ({ page }) => {
+  await page.goto("/learn.html?c=2");
+  await expect(page.locator('[data-chapter-nav] a[data-chapter-id="2"]')).toHaveAttribute(
+    "aria-current",
+    "page"
+  );
+  await expect(page.locator('[data-chapter-nav] a[data-chapter-id="1"]')).not.toHaveAttribute(
+    "aria-current",
+    "page"
+  );
+
+  await page.goto("/lab.html?id=02-staging");
+  await expect(page.locator('[data-lab-nav] a[data-lab-id="02-staging"]')).toHaveAttribute(
+    "aria-current",
+    "page"
+  );
+  await expect(page.locator('[data-lab-nav] a[data-lab-id="01-first-repo"]')).not.toHaveAttribute(
+    "aria-current",
+    "page"
+  );
+});
+
+test("navigating to bare labs.html resets previous stage filter", async ({ page }) => {
+  await page.goto("/labs.html?stage=foundations");
+  const filteredCount = await page.locator("[data-lab-grid] a").count();
+  await expect(page.locator('[data-lab-filter="foundations"]')).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+
+  await page.locator('.nav a[href="./index.html"]').click();
+  await expect(page.locator(".headline")).toBeVisible();
+  await page.locator('.nav a[href="./labs.html"]').click();
+  await expect(page).toHaveURL(/labs\.html$/);
+  await expect(page.locator('[data-lab-filter="all"]')).toHaveAttribute("aria-pressed", "true");
+  const fullCount = await page.locator("[data-lab-grid] a").count();
+  expect(fullCount).toBeGreaterThan(filteredCount);
 });

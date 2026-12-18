@@ -255,6 +255,9 @@
     } else if (levelFromUrl) {
       filterStage = "all";
       filterLevel = normalizeLevel(levelFromUrl);
+    } else if (grid) {
+      filterStage = "all";
+      filterLevel = "all";
     }
     renderTrack(track);
     wireFilters();
