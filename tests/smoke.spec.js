@@ -1002,3 +1002,38 @@ test("service worker serves parameterized chapter and lab pages offline", async 
     await context.setOffline(false);
   }
 });
+
+test("external link screen-reader hints update when switching language", async ({ page }) => {
+  await page.goto("/");
+  const hint = page
+    .locator('.site-footer a[href="https://github.com/bunsalcoder/rean-git"] [data-external-hint]')
+    .first();
+  await expect(hint).toContainText(/new tab/i);
+
+  await page.getByRole("button", { name: "ខ្មែរ" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  await expect(hint).toContainText(/ផ្ទាំងថ្មី/);
+});
+
+test("aliased lab redirects preserve the section hash", async ({ page }) => {
+  await page.goto("/lab.html?id=00-branching#goal");
+  await expect(page).toHaveURL(/id=03-branching#goal$/);
+});
+
+test("browser forward in learn does not auto-complete chapters", async ({ page }) => {
+  await page.goto("/learn.html?c=1");
+  await expect(page.locator("[data-chapter-title]")).not.toHaveText(/Loading/i);
+  // Jump to chapter 3 (non-adjacent, so chapter 1 is not marked done), then navigate back & forward.
+  await page.locator('[data-chapter-nav] a[data-chapter-id="2"]').click();
+  await expect(page).toHaveURL(/[?&]c=2(?:&|$)/);
+  // Clear completion, go back to chapter 1, then go forward to chapter 2.
+  await page.evaluate(() => localStorage.removeItem("rean-git:chapter-progress"));
+  await page.goBack();
+  await expect(page).toHaveURL(/[?&]c=1(?:&|$)/);
+  await page.goForward();
+  await expect(page).toHaveURL(/[?&]c=2(?:&|$)/);
+  const completed = await page.evaluate(() =>
+    window.ReanGitUtil.isChapterComplete("1")
+  );
+  expect(completed).toBe(false);
+});

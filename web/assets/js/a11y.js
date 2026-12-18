@@ -89,12 +89,14 @@
       rel.add("noopener");
       rel.add("noreferrer");
       anchor.setAttribute("rel", [...rel].join(" "));
-      if (anchor.querySelector("[data-external-hint]")) return;
-      const span = document.createElement("span");
-      span.className = "visually-hidden";
-      span.setAttribute("data-external-hint", "");
+      let span = anchor.querySelector("[data-external-hint]");
+      if (!span) {
+        span = document.createElement("span");
+        span.className = "visually-hidden";
+        span.setAttribute("data-external-hint", "");
+        anchor.appendChild(span);
+      }
       span.textContent = ` (${hint})`;
-      anchor.appendChild(span);
     });
   }
 

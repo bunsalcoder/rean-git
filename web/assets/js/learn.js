@@ -268,12 +268,13 @@ function enhanceCodeBlocks(root) {
         await navigator.clipboard.writeText(text);
         btn.textContent = t("ui.copied");
         window.ReanGitA11y?.announce?.(t("a11y.copied"));
-        setTimeout(() => {
-          btn.textContent = t("ui.copy");
-        }, 1400);
       } catch {
         btn.textContent = t("ui.failed");
+        window.ReanGitA11y?.announce?.(t("ui.failed"));
       }
+      setTimeout(() => {
+        btn.textContent = t("ui.copy");
+      }, 1400);
     });
     wrap.appendChild(btn);
   });
@@ -958,6 +959,17 @@ function escapeHtml(text) {
   return window.ReanGitUtil.escapeHtml(text);
 }
 
+function isPlainClick(event) {
+  return (
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
+}
+
 function isTypingTarget(el) {
   if (!(el instanceof HTMLElement)) return false;
   if (el.isContentEditable) return true;
@@ -1299,6 +1311,7 @@ async function initLearnPage(signal, { animate = true } = {}) {
     navEl.addEventListener(
       "click",
       (event) => {
+        if (!isPlainClick(event)) return;
         const link = event.target.closest("a[data-chapter-id]");
         if (!link) return;
         event.preventDefault();
@@ -1310,6 +1323,7 @@ async function initLearnPage(signal, { animate = true } = {}) {
     pagerEl?.addEventListener(
       "click",
       (event) => {
+        if (!isPlainClick(event)) return;
         const link = event.target.closest("a[data-chapter-id]");
         if (!link) return;
         event.preventDefault();
@@ -1333,7 +1347,7 @@ async function initLearnPage(signal, { animate = true } = {}) {
         // Cross-page Back/Forward is owned by site.js soft navigation.
         const file = (location.pathname.split("/").pop() || "").split("?")[0];
         if (file !== "learn.html" || document.body.dataset.page !== "learn") return;
-        goToChapter(getRouteId("c") || chapters[0].id, { push: false, animate: true });
+        showChapter(getRouteId("c") || chapters[0].id, { push: false, animate: true });
       },
       { signal }
     );
@@ -1344,7 +1358,7 @@ async function initLearnPage(signal, { animate = true } = {}) {
     // Canonicalize before first paint so checklists never read/write an empty ?c= key.
     // Keep unknown ?c= in the URL so the missing-chapter state can explain it.
     if (startExists && (!start.fromRoute || getParam("c") !== startId)) {
-      history.replaceState({ c: startId }, "", chapterHref(startId));
+      history.replaceState({ c: startId }, "", `${chapterHref(startId)}${location.hash || ""}`);
     }
     if (startExists) showChapter(startId, { push: false, animate });
     else showChapterMissing(start.id);
@@ -1441,7 +1455,7 @@ async function initLabPage(signal, { animate = true } = {}) {
     );
   };
 
-  const applyLab = async (lab, index) => {
+  const applyLab = async (lab, index, isStale = () => false) => {
     setActiveNav(lab.id);
     writeLastLab(lab.id);
     if (titleEl) titleEl.textContent = lab.title;
@@ -1461,13 +1475,17 @@ async function initLabPage(signal, { animate = true } = {}) {
 
     try {
       const md = await loadLabMarkdown(lab.id);
+      if (isStale()) return;
       renderMarkdown(bodyEl, md, lab.id);
       bodyEl.querySelector("h1")?.remove();
       prependGithubDeferNote(bodyEl, lab, labs);
       appendVerifyHint(bodyEl, lab.id);
       syncLabChecklistProgress(lab.id);
-      window.requestAnimationFrame(() => restoreScrollPosition("lab", lab.id));
+      window.requestAnimationFrame(() => {
+        if (!isStale()) restoreScrollPosition("lab", lab.id);
+      });
     } catch (err) {
+      if (isStale()) return;
       bodyEl.innerHTML = `<div class="error"><strong>${escapeHtml(t("lab.loadError"))}</strong><br>${escapeHtml(err.message)}<br><br>${escapeHtml(t("lab.serveHint"))}</div>`;
     }
   };
@@ -1502,7 +1520,7 @@ async function initLabPage(signal, { animate = true } = {}) {
     const lab = labs[index];
     // Aliased ids — keep the address bar on the canonical lab.
     if (lab.id !== id || lab.id !== canonical) {
-      history.replaceState({ id: lab.id }, "", labHref(lab.id));
+      history.replaceState({ id: lab.id }, "", `${labHref(lab.id)}${location.hash || ""}`);
     }
 
     if (index === currentIndex) {
@@ -1530,8 +1548,8 @@ async function initLabPage(signal, { animate = true } = {}) {
       if (token !== transitionToken) return;
     }
 
-    await applyLab(lab, index);
-    if (token !== transitionToken) return;
+    await applyLab(lab, index, () => token !== transitionToken || Boolean(signal?.aborted));
+    if (token !== transitionToken || signal?.aborted) return;
 
     if (hadLab) {
       window.ReanGitA11y?.focusMain?.({
@@ -1577,6 +1595,7 @@ async function initLabPage(signal, { animate = true } = {}) {
   navEl.addEventListener(
     "click",
     (event) => {
+      if (!isPlainClick(event)) return;
       const link = event.target.closest("a[data-lab-id]");
       if (!link) return;
       event.preventDefault();
@@ -1588,6 +1607,7 @@ async function initLabPage(signal, { animate = true } = {}) {
   pagerEl?.addEventListener(
     "click",
     (event) => {
+      if (!isPlainClick(event)) return;
       const link = event.target.closest("a[data-lab-id]");
       if (!link) return;
       event.preventDefault();
@@ -1622,7 +1642,7 @@ async function initLabPage(signal, { animate = true } = {}) {
   // Canonicalize before first paint so checklists never read/write an empty ?id= key.
   // Keep unknown ?id= in the URL so the missing-lab state can explain it.
   if (startExists && (!start.fromRoute || getParam("id") !== startId)) {
-    history.replaceState({ id: startId }, "", labHref(startId));
+    history.replaceState({ id: startId }, "", `${labHref(startId)}${location.hash || ""}`);
   }
   if (startExists) goToLab(startId, { push: false, animate });
   else showLabMissing(start.id);
