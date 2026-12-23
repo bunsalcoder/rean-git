@@ -14,7 +14,8 @@ test("home page loads", async ({ page }) => {
 
 test("chapter numbers match the handbook", async ({ page }) => {
   await page.goto("/learn.html?c=1");
-  await expect(page.locator("[data-chapter-title]")).not.toHaveText(/Loading/i);
+  await expect(page.locator("[data-chapter-title]")).toHaveText("01 What problem does Git solve?");
+  await expect(page).toHaveTitle("01 What problem does Git solve? — rean-git");
   await expect(page.locator('[data-chapter-nav] a[data-chapter-id="how-to-use"] .side-num')).toHaveCount(0);
   await expect(page.locator('[data-chapter-nav] a[data-chapter-id="1"] .side-num')).toHaveText("01");
   await expect(page.locator('[data-chapter-nav] a[data-chapter-id="9"] .side-num')).toHaveText("09");
@@ -24,12 +25,14 @@ test("chapter numbers match the handbook", async ({ page }) => {
   await expect(page.locator("[data-pager] .pager-next")).toContainText("02 Core mental model");
 
   await page.goto("/learn.html?c=how-to-use");
-  await expect(page.locator("[data-chapter-title]")).toContainText(/How to use/i);
+  await expect(page.locator("[data-chapter-title]")).toHaveText("How to use this guide");
+  await expect(page).toHaveTitle("How to use this guide — rean-git");
   await expect(page.locator("[data-progress]")).toBeHidden();
   await expect(page.locator("[data-pager] .pager-next")).toContainText("01 What problem does Git solve?");
 
   await page.goto("/learn.html?c=10");
-  await expect(page.locator("[data-chapter-title]")).toContainText("Rebase");
+  await expect(page.locator("[data-chapter-title]")).toHaveText("10 Rebase (carefully)");
+  await expect(page).toHaveTitle("10 Rebase (carefully) — rean-git");
   await expect(page.locator("[data-pager] .pager-prev")).toContainText("09 Undoing mistakes");
   await expect(page.locator("[data-pager] .pager-next")).toContainText("11 Remotes & GitHub");
 });
@@ -54,7 +57,8 @@ test("lab progress uses the folder number", async ({ page }) => {
   await expect(page.locator("[data-home-lab-progress]")).toHaveText("Lab 06 — Rebase");
 
   await page.goto("/lab.html?id=06-rebase");
-  await expect(page.locator("[data-lab-title]")).toContainText("Rebase");
+  await expect(page.locator("[data-lab-title]")).toHaveText("06 Rebase");
+  await expect(page).toHaveTitle("06 Rebase — rean-git");
   await expect(page.locator("[data-progress]")).toHaveText("06 · Intermediate");
   await expect(page.locator("[data-related-chapter] a")).toContainText("10 Rebase (carefully)");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="06-rebase"] .side-num')).toHaveText("06");
@@ -67,9 +71,11 @@ test("lab progress uses the folder number", async ({ page }) => {
   expect(order).toEqual(["07-undo", "06-rebase"]);
 
   await page.goto("/lab.html?id=07-undo");
+  await expect(page.locator("[data-lab-title]")).toHaveText("07 Undo");
   await expect(page.locator("[data-progress]")).toHaveText("07 · Beginner");
   await page.getByRole("button", { name: "ខ្មែរ" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
+  await expect(page.locator("[data-lab-title]")).toHaveText("07 ត្រឡប់កំហុស");
   await expect(page.locator("[data-progress]")).toHaveText("07 · ដំបូង");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
   await expect(page.locator("[data-pager] .pager-prev")).toContainText("05");
@@ -349,7 +355,8 @@ test("remote PR lab notes GitHub steps are manual", async ({ page }) => {
   const defer = page.locator("[data-lab-github-defer]");
   await expect(defer).toBeVisible();
   await expect(defer).toContainText(/GitHub/i);
-  await expect(defer.locator('a[data-lab-id="11-stash"]')).toBeVisible();
+  await expect(page.locator("[data-lab-title]")).toHaveText("09 Remote & PR");
+  await expect(defer.locator('a[data-lab-id="11-stash"]')).toContainText("11 Stash");
   await expect(page.locator(".lab-verify-manual")).toBeVisible();
   await expect(page.locator(".lab-verify-manual")).toContainText(/GitHub/i);
   await expect(page.locator(".lab-verify-scope")).toContainText(/manual|Mixed|ចម្រុះ/i);

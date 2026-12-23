@@ -706,15 +706,16 @@ function prependGithubDeferNote(target, lab, labs) {
   if (!target || !lab?.verifyManual) return;
   const offline = nextOfflineLab(labs, lab.id);
   if (!offline) return;
+  const offlineTitle = numberedLabTitle(offline.id, offline.title);
   const note = document.createElement("aside");
   note.className = "lab-github-defer";
   note.setAttribute("data-lab-github-defer", "");
   note.innerHTML = `
     <p class="lab-github-defer-title">${escapeHtml(t("lab.githubDeferTitle"))}</p>
-    <p>${escapeHtml(t("lab.githubDeferBody", { title: offline.title }))}</p>
+    <p>${escapeHtml(t("lab.githubDeferBody", { title: offlineTitle }))}</p>
     <p class="lab-github-defer-actions">
       <a class="btn btn-ghost" href="${labHref(offline.id)}" data-lab-id="${escapeHtml(offline.id)}">${escapeHtml(
-        t("lab.githubDeferCta", { title: offline.title })
+        t("lab.githubDeferCta", { title: offlineTitle })
       )}</a>
     </p>
   `;
@@ -1171,7 +1172,8 @@ async function initLearnPage(signal, { animate = true } = {}) {
     const applyChapter = (chapter, index) => {
       setActiveNav(chapter.id);
       writeLastChapter(chapter.id);
-      if (titleEl) titleEl.textContent = chapter.title;
+      const heading = numberedChapterTitle(chapter.id, chapter.title);
+      if (titleEl) titleEl.textContent = heading;
       if (progressEl) {
         const current = window.ReanGitUtil?.handbookChapterNum?.(chapter.id) || "";
         const total = chapters.filter((item) =>
@@ -1191,7 +1193,7 @@ async function initLearnPage(signal, { animate = true } = {}) {
       paintContentMeta(
         t("learn.readingTime", { minutes: String(readingMinutes(chapter.body)) })
       );
-      document.title = `${chapter.title} — rean-git`;
+      document.title = `${heading} — rean-git`;
       renderMarkdown(bodyEl, chapter.body, chapter.id);
       paintChapterToc(bodyEl);
       renderPager(index);
@@ -1258,7 +1260,9 @@ async function initLearnPage(signal, { animate = true } = {}) {
 
       if (hadChapter) {
         window.ReanGitA11y?.focusMain?.({
-          message: t("a11y.chapterLoaded", { title: chapter.title }),
+          message: t("a11y.chapterLoaded", {
+            title: numberedChapterTitle(chapter.id, chapter.title),
+          }),
         });
       }
 
@@ -1483,7 +1487,8 @@ async function initLabPage(signal, { animate = true } = {}) {
   const applyLab = async (lab, index, isStale = () => false) => {
     setActiveNav(lab.id);
     writeLastLab(lab.id);
-    if (titleEl) titleEl.textContent = lab.title;
+    const heading = numberedLabTitle(lab.id, lab.title);
+    if (titleEl) titleEl.textContent = heading;
     if (progressEl) {
       progressEl.hidden = false;
       progressEl.textContent = t("ui.progressLab", {
@@ -1492,7 +1497,7 @@ async function initLabPage(signal, { animate = true } = {}) {
       });
     }
     paintContentMeta(t("lab.estimatedTime", { minutes: String(lab.minutes) }));
-    document.title = `${lab.title} — rean-git`;
+    document.title = `${heading} — rean-git`;
     renderPager(index);
     paintRelatedChapter(lab);
     window.ReanGitI18n?.syncSeo?.();
@@ -1578,7 +1583,9 @@ async function initLabPage(signal, { animate = true } = {}) {
 
     if (hadLab) {
       window.ReanGitA11y?.focusMain?.({
-        message: t("a11y.labLoaded", { title: lab.title }),
+        message: t("a11y.labLoaded", {
+          title: numberedLabTitle(lab.id, lab.title),
+        }),
       });
     }
 
