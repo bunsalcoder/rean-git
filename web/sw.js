@@ -1,4 +1,4 @@
-const CACHE = "rean-git-28fa2c6d93da";
+const CACHE = "rean-git-b48b7f8c670e";
 
 const PRECACHE = [
   "./",
