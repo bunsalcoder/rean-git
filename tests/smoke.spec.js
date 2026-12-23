@@ -48,6 +48,7 @@ test("lab progress uses the folder number", async ({ page }) => {
   await page.goto("/lab.html?id=06-rebase");
   await expect(page.locator("[data-lab-title]")).toContainText("Rebase");
   await expect(page.locator("[data-progress]")).toHaveText("06 · Intermediate");
+  await expect(page.locator("[data-related-chapter] a")).toContainText("10 Rebase (carefully)");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="06-rebase"] .side-num')).toHaveText("06");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
   const order = await page.locator("[data-lab-nav] a").evaluateAll((nodes) =>
@@ -300,7 +301,8 @@ test("home progress shows a chapter-then-lab session card", async ({ page }) => 
   await page.goto("/");
   const session = page.locator("[data-home-continue-path]");
   await expect(session).toBeVisible();
-  await expect(page.locator("[data-home-continue-summary]")).toContainText(/First repo|repository|repo/i);
+  await expect(page.locator("[data-home-continue-summary]")).toContainText("04 Your first repository");
+  await expect(page.locator("[data-home-continue-summary]")).toContainText("01 First repo");
   await expect(page.locator('[data-home-continue-lab][href*="id=01-first-repo"]')).toBeVisible();
   await expect(page.locator("[data-home-continue-chapter]")).toBeVisible();
 });
@@ -660,6 +662,7 @@ test("lab page links to the matching handbook chapter", async ({ page }) => {
   const related = page.locator("[data-related-chapter] a");
   await expect(related).toBeVisible();
   await expect(related).toHaveAttribute("href", /c=14/);
+  await expect(related).toContainText("14 Stash");
 });
 
 test("foundation labs link to early handbook chapters", async ({ page }) => {
@@ -685,7 +688,7 @@ test("learn page links to the matching lab", async ({ page }) => {
   const related = page.locator("[data-related-lab] a");
   await expect(related).toBeVisible();
   await expect(related).toHaveAttribute("href", /id=11-stash/);
-  await expect(related).toContainText(/stash/i);
+  await expect(related).toContainText("11 Stash");
 });
 
 test("learn page shows sticky up-next lab chip", async ({ page }) => {
@@ -693,6 +696,7 @@ test("learn page shows sticky up-next lab chip", async ({ page }) => {
   const upNext = page.locator("[data-up-next]");
   await expect(upNext).toBeVisible();
   await expect(upNext.locator(".up-next-label")).toContainText(/up next/i);
+  await expect(upNext.locator(".up-next-title")).toHaveText("11 Stash");
   await expect(upNext.locator("a")).toHaveAttribute("href", /id=11-stash/);
 });
 

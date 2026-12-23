@@ -835,10 +835,13 @@ function paintRelatedChapter(lab) {
     return;
   }
   const title = t(`chapters.${lab.chapter}`);
-  const label =
+  const displayTitle =
     title && title !== `chapters.${lab.chapter}`
-      ? t("lab.relatedChapter", { title })
-      : t("lab.relatedChapterFallback");
+      ? window.ReanGitUtil?.chapterDisplayTitle?.(lab.chapter, title) || title
+      : "";
+  const label = displayTitle
+    ? t("lab.relatedChapter", { title: displayTitle })
+    : t("lab.relatedChapterFallback");
   el.hidden = false;
   el.innerHTML = `<a href="${chapterHref(lab.chapter)}">${escapeHtml(label)}</a>`;
 }
@@ -853,10 +856,13 @@ function paintRelatedLab(chapterId) {
     return;
   }
   const title = t(`labs.${lab.id}.title`);
-  const label =
+  const displayTitle =
     title && title !== `labs.${lab.id}.title`
-      ? t("learn.relatedLab", { title })
-      : t("learn.relatedLabFallback");
+      ? window.ReanGitUtil?.labDisplayTitle?.(lab.id, title) || title
+      : "";
+  const label = displayTitle
+    ? t("learn.relatedLab", { title: displayTitle })
+    : t("learn.relatedLabFallback");
   el.hidden = false;
   el.innerHTML = `<a href="${labHref(lab.id)}" data-lab-id="${escapeHtml(lab.id)}">${escapeHtml(label)}</a>`;
 }
@@ -877,7 +883,8 @@ function paintUpNext(chapterId) {
   }
   const titleKey = `labs.${lab.id}.title`;
   const title = t(titleKey);
-  const displayTitle = title && title !== titleKey ? title : lab.id;
+  const named = title && title !== titleKey ? title : lab.id;
+  const displayTitle = window.ReanGitUtil?.labDisplayTitle?.(lab.id, named) || named;
   el.hidden = false;
   el.innerHTML = `
     <div class="up-next-copy">

@@ -97,13 +97,15 @@
   function chapterTitle(i18n, chapterId) {
     if (!chapterId || !i18n?.t) return "";
     const title = i18n.t(`chapters.${chapterId}`);
-    return title && title !== `chapters.${chapterId}` ? title : "";
+    if (!title || title === `chapters.${chapterId}`) return "";
+    return window.ReanGitUtil?.chapterDisplayTitle?.(chapterId, title) || title;
   }
 
   function labTitle(i18n, labId) {
     if (!labId || !i18n?.t) return "";
     const title = i18n.t(`labs.${labId}.title`);
-    return title && title !== `labs.${labId}.title` ? title : "";
+    if (!title || title === `labs.${labId}.title`) return "";
+    return window.ReanGitUtil?.labDisplayTitle?.(labId, title) || title;
   }
 
   function nextIncompleteLab() {
@@ -401,8 +403,8 @@
       link.hidden = true;
       return;
     }
-    const title = i18n?.t?.(`labs.${next.id}.title`);
-    const hasTitle = Boolean(title && title !== `labs.${next.id}.title`);
+    const title = labTitle(i18n, next.id);
+    const hasTitle = Boolean(title);
     const labelTitle = hasTitle ? title : next.id;
     const isFirst = labs[0]?.id === next.id;
     link.hidden = false;
