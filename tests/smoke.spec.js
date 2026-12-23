@@ -20,10 +20,18 @@ test("chapter numbers match the handbook", async ({ page }) => {
   await expect(page.locator('[data-chapter-nav] a[data-chapter-id="9"] .side-num')).toHaveText("09");
   await expect(page.locator('[data-chapter-nav] a[data-chapter-id="10"] .side-num')).toHaveText("10");
   await expect(page.locator("[data-progress]")).toHaveText("1 / 27");
+  await expect(page.locator("[data-pager] .pager-prev")).toContainText("How to use this guide");
+  await expect(page.locator("[data-pager] .pager-next")).toContainText("02 Core mental model");
 
   await page.goto("/learn.html?c=how-to-use");
   await expect(page.locator("[data-chapter-title]")).toContainText(/How to use/i);
   await expect(page.locator("[data-progress]")).toBeHidden();
+  await expect(page.locator("[data-pager] .pager-next")).toContainText("01 What problem does Git solve?");
+
+  await page.goto("/learn.html?c=10");
+  await expect(page.locator("[data-chapter-title]")).toContainText("Rebase");
+  await expect(page.locator("[data-pager] .pager-prev")).toContainText("09 Undoing mistakes");
+  await expect(page.locator("[data-pager] .pager-next")).toContainText("11 Remotes & GitHub");
 });
 
 test("home chapter progress uses the handbook number", async ({ page }) => {
@@ -51,6 +59,8 @@ test("lab progress uses the folder number", async ({ page }) => {
   await expect(page.locator("[data-related-chapter] a")).toContainText("10 Rebase (carefully)");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="06-rebase"] .side-num')).toHaveText("06");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
+  await expect(page.locator("[data-pager] .pager-prev")).toContainText("07 Undo");
+  await expect(page.locator("[data-pager] .pager-next")).toContainText("08 Local remote");
   const order = await page.locator("[data-lab-nav] a").evaluateAll((nodes) =>
     nodes.map((node) => node.dataset.labId).filter((id) => id === "07-undo" || id === "06-rebase")
   );
@@ -62,6 +72,8 @@ test("lab progress uses the folder number", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
   await expect(page.locator("[data-progress]")).toHaveText("07 · ដំបូង");
   await expect(page.locator('[data-lab-nav] a[data-lab-id="07-undo"] .side-num')).toHaveText("07");
+  await expect(page.locator("[data-pager] .pager-prev")).toContainText("05");
+  await expect(page.locator("[data-pager] .pager-next")).toContainText("06");
   await page.goto("/");
   await expect(page.locator("[data-home-lab-progress]")).toHaveText(
     "លំហាត់ 06 — Rebase (ប្រើដោយប្រុងប្រយ័ត្ន)"
@@ -279,7 +291,7 @@ test("passing verify marks the lab done and offers the next lab", async ({ page 
   await page.locator("[data-verify-passed]").click();
   await expect(page.locator("[data-verify-passed]")).toBeHidden();
   await expect(page.locator("[data-verify-next]")).toBeVisible();
-  await expect(page.locator('[data-verify-next] a[href*="id=02-staging"]')).toBeVisible();
+  await expect(page.locator('[data-verify-next] a[href*="id=02-staging"]')).toContainText("02 Staging");
   await expect(page.locator("[data-live-region]")).toContainText(/Lab marked done|marked done|រួចរាល់/i);
   await expect
     .poll(async () =>

@@ -27,6 +27,17 @@ function getLabs() {
   }));
 }
 
+function numberedLabTitle(id, title) {
+  const name = title && title !== `labs.${id}.title` ? title : id;
+  return window.ReanGitUtil?.labDisplayTitle?.(id, name) || name;
+}
+
+function numberedChapterTitle(id, title) {
+  const name = title && title !== `chapters.${id}` ? title : "";
+  if (!name) return title || "";
+  return window.ReanGitUtil?.chapterDisplayTitle?.(id, name) || name;
+}
+
 function readingMinutes(text) {
   const words = String(text || "")
     .trim()
@@ -649,16 +660,17 @@ function paintVerifyFollowUp(wrap, labId) {
   const parts = [`<p class="lab-verify-next-label">${escapeHtml(t("lab.verifyNext"))}</p>`];
 
   if (nextLab) {
-    const titleKey = `labs.${nextLab.id}.title`;
-    const title = t(titleKey);
-    const label = title && title !== titleKey ? title : nextLab.id;
+    const title = numberedLabTitle(nextLab.id, t(`labs.${nextLab.id}.title`));
     parts.push(
       `<p class="lab-verify-next-actions"><a class="btn btn-primary" href="${labHref(nextLab.id)}">${escapeHtml(
-        t("home.nextLab", { title: label })
+        t("home.nextLab", { title })
       )}</a></p>`
     );
     if (nextLab.chapter) {
-      const chapterTitle = t(`chapters.${nextLab.chapter}`);
+      const chapterTitle = numberedChapterTitle(
+        nextLab.chapter,
+        t(`chapters.${nextLab.chapter}`)
+      );
       if (chapterTitle && chapterTitle !== `chapters.${nextLab.chapter}`) {
         parts.push(
           `<p class="lab-verify-next-actions"><a class="btn btn-ghost" href="./learn.html?c=${encodeURIComponent(
@@ -1137,8 +1149,8 @@ async function initLearnPage(signal, { animate = true } = {}) {
       const prev = chapters[index - 1];
       const next = chapters[index + 1];
       pagerEl.innerHTML = `
-        ${prev ? `<a class="pager-prev" href="${chapterHref(prev.id)}" data-chapter-id="${prev.id}"><span>${escapeHtml(t("learn.previous"))}</span>${escapeHtml(prev.title)}</a>` : ""}
-        ${next ? `<a class="pager-next" href="${chapterHref(next.id)}" data-chapter-id="${next.id}"><span>${escapeHtml(t("learn.next"))}</span>${escapeHtml(next.title)}</a>` : ""}
+        ${prev ? `<a class="pager-prev" href="${chapterHref(prev.id)}" data-chapter-id="${prev.id}"><span>${escapeHtml(t("learn.previous"))}</span>${escapeHtml(numberedChapterTitle(prev.id, prev.title))}</a>` : ""}
+        ${next ? `<a class="pager-next" href="${chapterHref(next.id)}" data-chapter-id="${next.id}"><span>${escapeHtml(t("learn.next"))}</span>${escapeHtml(numberedChapterTitle(next.id, next.title))}</a>` : ""}
       `;
     };
 
@@ -1434,8 +1446,8 @@ async function initLabPage(signal, { animate = true } = {}) {
     const prev = labs[index - 1];
     const next = labs[index + 1];
     pagerEl.innerHTML = `
-      ${prev ? `<a class="pager-prev" href="${labHref(prev.id)}" data-lab-id="${prev.id}"><span>${escapeHtml(t("lab.previous"))}</span>${escapeHtml(prev.title)}</a>` : ""}
-      ${next ? `<a class="pager-next" href="${labHref(next.id)}" data-lab-id="${next.id}"><span>${escapeHtml(t("lab.next"))}</span>${escapeHtml(next.title)}</a>` : ""}
+      ${prev ? `<a class="pager-prev" href="${labHref(prev.id)}" data-lab-id="${prev.id}"><span>${escapeHtml(t("lab.previous"))}</span>${escapeHtml(numberedLabTitle(prev.id, prev.title))}</a>` : ""}
+      ${next ? `<a class="pager-next" href="${labHref(next.id)}" data-lab-id="${next.id}"><span>${escapeHtml(t("lab.next"))}</span>${escapeHtml(numberedLabTitle(next.id, next.title))}</a>` : ""}
     `;
   };
 
